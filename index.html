@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Unit 4 Kids">
+    <title>Unit 4: Plants & Animals</title>
+    <style>
+        /* --- CẤU HÌNH GIAO DIỆN (THEME - Dựa trên v12) --- */
+        :root {
+            --primary: #4ade80; /* Xanh lá tươi */
+            --primary-dark: #16a34a;
+            --secondary: #fbbf24; /* Vàng */
+            --bg: #f0fdf4; /* Nền xanh nhạt */
+            --white: #ffffff;
+            --text: #374151;
+            --font-main: "Comic Sans MS", "Chalkboard SE", sans-serif; /* Font vui nhộn */
+        }
+        
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; outline: none; }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0; padding: 0;
+            height: 100vh;
+            display: flex; flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* --- HEADER --- */
+        header {
+            background: linear-gradient(135deg, #86efac 0%, #3b82f6 100%);
+            color: white;
+            padding: 15px;
+            padding-top: max(15px, env(safe-area-inset-top));
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            z-index: 10;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+        }
+        header h1 { margin: 0; font-size: 1.4rem; text-shadow: 1px 1px 2px rgba(0,0,0,0.2); }
+        header p { margin: 5px 0 0 0; font-size: 0.8rem; opacity: 0.9; }
+
+        /* --- CONTENT AREA --- */
+        main {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            padding-bottom: 120px; /* Chừa chỗ cho menu dưới */
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .section { display: none; animation: popUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .section.active { display: block; }
+        @keyframes popUp { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+
+        /* --- UI COMPONENTS --- */
+        .card {
+            background: var(--white);
+            border-radius: 25px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            border: 2px solid #eef2ff;
+        }
+
+        /* --- AUDIO BUTTONS --- */
+        .speak-btn {
+            background: #e0f2fe; color: #0284c7; border: 2px solid #bae6fd;
+            width: 40px; height: 40px; border-radius: 50%;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 1.2rem; cursor: pointer; margin-right: 10px; flex-shrink: 0;
+            box-shadow: 0 3px 0 #7dd3fc;
+        }
+        .speak-btn:active { transform: translateY(3px); box-shadow: none; }
+
+        .speak-btn-sm {
+            background: #fff; border: 1px solid #bae6fd; color: #0284c7;
+            width: 30px; height: 30px; border-radius: 50%;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 0.9rem; cursor: pointer; margin-right: 8px; margin-top: 2px;
+            flex-shrink: 0; box-shadow: 0 2px 0 #e0f2fe; vertical-align: middle;
+        }
+        .speak-btn-sm:active { transform: translateY(2px); box-shadow: none; background: #e0f2fe; }
+
+        /* --- PREPARE & STRATEGY BOXES --- */
+        .strategy-box {
+            background: #fffbeb; border: 2px dashed #f59e0b;
+            border-radius: 15px; padding: 15px; margin-bottom: 20px;
+        }
+        .strategy-title { color: #b45309; font-weight: bold; margin-bottom: 5px; display: flex; align-items: center; gap: 5px; }
+        .strategy-desc { font-size: 0.95rem; color: #78350f; line-height: 1.4; }
+
+        /* --- WORDS TO KNOW LIST (UPDATED STYLE) --- */
+        .words-to-know-item {
+            background: #f8fafc; border-left: 4px solid #3b82f6;
+            padding: 10px; margin-bottom: 10px; border-radius: 8px;
+            display: flex; align-items: flex-start;
+        }
+        .wtk-sentence { font-style: italic; color: #475569; font-size: 0.95rem; line-height: 1.5; flex: 1; }
+        .wtk-word { color: #2563eb; font-weight: bold; text-decoration: underline; background: #dbeafe; padding: 0 4px; border-radius: 4px; }
+
+        /* --- PHONICS --- */
+        .phonics-card {
+            text-align: center; background: #eef2ff; border: 2px solid #a5b4fc;
+            padding: 15px; border-radius: 15px; margin-bottom: 15px;
+        }
+        .phonics-sound { font-size: 1.5rem; color: #4f46e5; font-weight: bold; margin-bottom: 10px; display: block; border-bottom: 1px dashed #c7d2fe; padding-bottom: 5px;}
+        .phonics-list { text-align: left; }
+        .phonics-item { margin-bottom: 8px; font-size: 1.1rem; color: #3730a3; display: flex; align-items: center; justify-content: space-between; }
+        .phonics-ipa { font-family: monospace; color: #6b7280; font-size: 0.9rem; background: #fff; padding: 2px 6px; border-radius: 4px; }
+
+        /* --- READING TEXT --- */
+        .para-en { font-size: 1.1rem; line-height: 1.5; color: #111; margin-bottom: 10px; }
+
+        /* --- THINK IT OVER --- */
+        .think-question {
+            background: #ecfccb; padding: 15px; border-radius: 15px;
+            margin-bottom: 15px; border-left: 5px solid #84cc16;
+        }
+        .think-q-text { font-weight: bold; color: #3f6212; margin-bottom: 5px; }
+        .think-answer-area { 
+            width: 100%; height: 50px; border: 1px dashed #a3e635; 
+            border-radius: 10px; background: white; padding: 10px; font-family: inherit;
+        }
+
+        /* --- GRAMMAR --- */
+        .grammar-box {
+            background: #f0f9ff; border: 2px solid #bae6fd;
+            padding: 15px; border-radius: 15px; margin-bottom: 20px;
+        }
+        .grammar-rule { color: #0369a1; font-weight: bold; margin-bottom: 10px; font-size: 1.1rem; }
+        .practice-item { margin-bottom: 12px; }
+        .practice-input { width: 100%; padding: 8px; border: 2px solid #e5e7eb; border-radius: 10px; font-family: inherit; }
+
+        /* --- FLASHCARDS --- */
+        .vocab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 15px; }
+        .flip-card { height: 200px; perspective: 1000px; cursor: pointer; position: relative; }
+        .flip-card-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.6s; transform-style: preserve-3d; }
+        .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+        .flip-front, .flip-back {
+            position: absolute; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+            border-radius: 20px; display: flex; flex-direction: column; justify-content: center; align-items: center;
+            padding: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .flip-front { background: white; border: 3px solid #bbf7d0; z-index: 2; transform: rotateY(0deg); }
+        .flip-back { background: #dcfce7; transform: rotateY(180deg); border: 3px solid #16a34a; z-index: 1; }
+        .word-img { font-size: 3.5rem; margin-bottom: 5px; display: block; }
+        .word-text { font-size: 1.3rem; color: #166534; font-weight: 800; margin: 0; }
+        .ipa-badge { background: #f3f4f6; color: #555; padding: 2px 6px; border-radius: 6px; font-family: monospace; font-size: 0.85rem; margin-top: 5px; }
+        .card-speak-btn {
+            background: #fff; color: #0284c7; border: 2px solid #bae6fd; width: 35px; height: 35px;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1rem;
+            margin-top: 10px; cursor: pointer; z-index: 10; position: relative;
+        }
+        .card-speak-btn:active { background: #e0f2fe; transform: scale(0.95); }
+
+        /* --- NAVIGATION --- */
+        nav {
+            position: fixed; bottom: 0; width: 100%;
+            background: rgba(255,255,255,0.95); backdrop-filter: blur(5px);
+            border-top: 1px solid #e5e7eb; display: flex; 
+            padding-bottom: max(15px, env(safe-area-inset-bottom)); padding-top: 10px;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.05);
+            border-top-left-radius: 25px; border-top-right-radius: 25px;
+            z-index: 20;
+        }
+        .nav-item {
+            flex: 1; text-align: center; font-size: 0.65rem; color: #9ca3af; transition: all 0.2s;
+        }
+        .nav-item.active { color: #22c55e; transform: translateY(-5px); font-weight: bold; }
+        .nav-icon { display: block; font-size: 1.4rem; margin-bottom: 3px; }
+
+        /* --- SUB TABS --- */
+        .sub-tabs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 15px; padding-bottom: 5px; scrollbar-width: none; }
+        .sub-tab-btn {
+            background: #e5e7eb; border: none; padding: 8px 12px; border-radius: 20px;
+            white-space: nowrap; font-size: 0.85rem; color: #4b5563; font-weight: 600;
+        }
+        .sub-tab-btn.active { background: var(--primary); color: white; }
+        .sub-content { display: none; }
+        .sub-content.active { display: block; }
+
+        /* Warning */
+        #sound-check { 
+            background: #fef9c3; border: 1px solid #facc15; color: #854d0e;
+            padding: 8px; border-radius: 8px; font-size: 0.8rem; text-align: center;
+            margin-bottom: 10px; display: none;
+        }
+
+        /* --- NEW STYLES FROM TOTAL TAB --- */
+        .step-box {
+            display: flex; align-items: flex-start; margin-bottom: 12px;
+            background: white; padding: 10px; border-radius: 12px; border: 1px solid #e2e8f0;
+        }
+        .step-num { 
+            font-size: 1.5rem; margin-right: 12px; background: #e0f2fe; width: 35px; height: 35px;
+            display: flex; align-items: center; justify-content: center; border-radius: 50%; flex-shrink: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🌱 Unit 4: Plants & Animals 🦊</h1>
+    </header>
+
+    <main>
+        <!-- TAB 1: OVERVIEW -->
+        <div id="tab-overview" class="section active">
+            <div id="sound-check">🔊 Bật chuông để nghe tiếng nhé!</div>
+
+            <div class="card" style="text-align: center; background: #fffbeb; border-color: #fcd34d;">
+                <h2 style="color: #b45309; margin-top:0;">❓ Big Question</h2>
+                <p style="font-size: 1.1rem; font-weight: bold; color: #d97706; margin: 10px 0;">"How can living things help each other?"</p>
+                <p style="color: #78350f; font-size: 0.9rem;">(Sinh vật giúp đỡ nhau thế nào?)</p>
+            </div>
+
+            <div class="card" style="background: #eff6ff; border-color: #bfdbfe;">
+                <h3 style="color: #1e40af; margin-top: 0;">☀️ Warm Up</h3>
+                <ul style="padding-left: 20px; line-height: 1.6; font-size: 0.95rem;">
+                    <li>"I can eat some plants." (Tôi có thể ăn một số loài cây.)</li>
+                    <li>"We can use trees to make this home." (Chúng ta có thể dùng cây để làm nhà.)</li>
+                </ul>
+                <hr style="border: 0; border-top: 1px dashed #93c5fd; margin: 10px 0;">
+                <p style="font-weight:bold; color: #1e3a8a;">Key Ideas:</p>
+                <ul style="padding-left: 20px; line-height: 1.6; font-size: 0.95rem;">
+                    <li>Plants and animals can help each other.</li>
+                    <li>Animals can be our friends!</li>
+                    <li>People can help plants and animals, too.</li>
+                </ul>
+                <p style="font-style: italic; color: #1e3a8a; margin-top:10px;"><strong>Your Turn:</strong> What kind of pet would you like to have?</p>
+            </div>
+
+            <!-- SONG SECTION ADDED FROM PDF -->
+            <div class="card" style="background: #fdf4ff; border-color: #f0abfc;">
+                <h3 style="color: #86198f; margin-top: 0;">🎵 Song: It's All Part of Nature</h3>
+                <div style="font-style: italic; color: #701a75; line-height: 1.6; font-size: 0.95rem; text-align:center;">
+                    <p>Frogs and bees and turtles and fleas,<br>
+                    Lions, bats, and weasels.<br>
+                    Cats and crows, everyone knows,<br>
+                    Are all part of nature!</p>
+                    <hr style="border:0; border-top:1px dashed #e879f9; width:50%; margin:10px auto;">
+                    <p>Trees and grasses across the land,<br>
+                    Growing ever stronger.<br>
+                    A lovely rose, I bet you know,<br>
+                    Is all part of nature!</p>
+                </div>
+            </div>
+
+            <!-- PHONICS -->
+            <div class="card">
+                <h3 style="color: #4f46e5; margin-top:0;">🔊 Phonics (Ngữ âm)</h3>
+                
+                <div class="phonics-card">
+                    <span class="phonics-sound">e / ch / sh</span>
+                    <div class="phonics-list">
+                        <div class="phonics-item"><span class="phonics-word">he, we, she</span><span class="phonics-ipa">/i:/</span></div>
+                        <div class="phonics-item"><span class="phonics-word">chick, chair</span><span class="phonics-ipa">/tʃ/</span></div>
+                        <div class="phonics-item"><span class="phonics-word">ship, sheep</span><span class="phonics-ipa">/ʃ/</span></div>
+                    </div>
+                    <button class="speak-btn" style="margin-top:10px; width:100%; height:35px; font-size:0.9rem; border-radius:10px;" onclick="speak('he, we, she, chick, chair, ship, sheep')">🔊 Nghe (Listen)</button>
+                </div>
+
+                <div class="phonics-card">
+                    <span class="phonics-sound">a / th / y</span>
+                    <div class="phonics-list">
+                        <div class="phonics-item"><span class="phonics-word">snake, play</span><span class="phonics-ipa">/eɪ/</span></div>
+                        <div class="phonics-item"><span class="phonics-word">bath, thin</span><span class="phonics-ipa">/θ/</span></div>
+                        <div class="phonics-item"><span class="phonics-word">fly, sky</span><span class="phonics-ipa">/aɪ/</span></div>
+                    </div>
+                    <button class="speak-btn" style="margin-top:10px; width:100%; height:35px; font-size:0.9rem; border-radius:10px;" onclick="speak('snake, play, bath, thin, fly, sky')">🔊 Nghe (Listen)</button>
+                </div>
+
+                <div class="phonics-card">
+                    <span class="phonics-sound">Long i</span>
+                    <div class="phonics-list">
+                        <div class="phonics-item"><span class="phonics-word">cry, night</span><span class="phonics-ipa">/aɪ/</span></div>
+                        <div class="phonics-item"><span class="phonics-word">child</span><span class="phonics-ipa">/tʃaɪld/</span></div>
+                    </div>
+                    <button class="speak-btn" style="margin-top:10px; width:100%; height:35px; font-size:0.9rem; border-radius:10px;" onclick="speak('cry, night, child')">🔊 Nghe (Listen)</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: READINGS -->
+        <div id="tab-readings" class="section">
+            <div class="sub-tabs">
+                <button class="sub-tab-btn active" onclick="showSubTab('read', 'r1', this)">1. Little Duck</button>
+                <button class="sub-tab-btn" onclick="showSubTab('read', 'r2', this)">2. Plants</button>
+                <button class="sub-tab-btn" onclick="showSubTab('read', 'r3', this)">3. Animals</button>
+            </div>
+
+            <!-- READING 1 -->
+            <div id="r1" class="sub-content active">
+                <div class="strategy-box">
+                    <div class="strategy-title">💡 Strategy: Predict (Dự đoán)</div>
+                    <div class="strategy-desc">You can guess what happens using pictures and title.</div>
+                </div>
+
+                <!-- ADDED FULL SENTENCES (WORDS TO KNOW) -->
+                <div class="card">
+                    <h3 style="color:#be185d; margin-top:0;">📝 Words to Know</h3>
+                    
+                    <div class="words-to-know-item">
+                        <button class="speak-btn-sm" onclick="speak('Why can I see the bird? It is because I look at it with my binoculars.')">🔊</button>
+                        <div class="wtk-sentence">1. <span class="wtk-word">Why</span> can I see the bird? It is <span class="wtk-word">because</span> I look at it with my binoculars.</div>
+                    </div>
+                    <div class="words-to-know-item">
+                        <button class="speak-btn-sm" onclick="speak('The eagle flies so gracefully out in the clear blue sky.')">🔊</button>
+                        <div class="wtk-sentence">2. The eagle flies <span class="wtk-word">so</span> gracefully <span class="wtk-word">out</span> in the clear blue sky.</div>
+                    </div>
+                    <div class="words-to-know-item">
+                        <button class="speak-btn-sm" onclick="speak('All the ducks waddle along together.')">🔊</button>
+                        <div class="wtk-sentence">3. All the ducks <span class="wtk-word">waddle</span> along together.</div>
+                    </div>
+                    <div class="words-to-know-item">
+                        <button class="speak-btn-sm" onclick="speak('A baby duck is called a duckling.')">🔊</button>
+                        <div class="wtk-sentence">4. A baby duck is called a <span class="wtk-word">duckling</span>.</div>
+                    </div>
+                    <div class="words-to-know-item">
+                        <button class="speak-btn-sm" onclick="speak('Duck feathers are very soft.')">🔊</button>
+                        <div class="wtk-sentence">5. Duck <span class="wtk-word">feathers</span> are very soft.</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 style="color:#0369a1; margin-top:0;">📖 Little Duck</h3>
+                    <div style="margin-bottom:10px;">
+                        <button class="speak-btn" onclick="speak('Peep! Peep! Peep! I see a duck. Why is it so small? It is so small because it just hatched.')">🔊</button>
+                        <p class="para-en">Peep! Peep! Peep! I see a duck. Why is it so small? It is so small because it just hatched.</p>
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <button class="speak-btn" onclick="speak('An egg shell cracks. I see feet! I see a beak! A duckling can get out of its shell. A duckling came out of an egg. It is a cute duckling. But it can not stand up yet.')">🔊</button>
+                        <p class="para-en">An egg shell cracks. I see feet! I see a beak! A duckling can get out of its shell. A duckling came out of an egg. It is a cute duckling. But it can not stand up yet.</p>
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <button class="speak-btn" onclick="speak('Ducks can walk. Ducks waddle and sway to walk. A duck says, Peep! Peep! Peep!')">🔊</button>
+                        <p class="para-en">Ducks can walk. Ducks waddle and sway to walk. A duck says, “Peep! Peep! Peep!”</p>
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <button class="speak-btn" onclick="speak('Ducks check for bugs. Why? Ducks check for bugs because ducks like to eat bugs.')">🔊</button>
+                        <p class="para-en">Ducks check for bugs. Why? Ducks check for bugs because ducks like to eat bugs.</p>
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <button class="speak-btn" onclick="speak('Three ducks swim in a big pond. Ducks can swim. Ducks kick big, flat feet to swim. A duck has feathers so it will not get cold. Little ducks get big fast!')">🔊</button>
+                        <p class="para-en">Three ducks swim in a big pond. Ducks can swim. Ducks kick big, flat feet to swim. A duck has feathers so it will not get cold. Little ducks get big fast!</p>
+                    </div>
+                </div>
+
+                <!-- ADDED 4 QUESTIONS -->
+                <div class="card">
+                    <h3 style="color:#15803d; margin-top:0;">🤔 Think It Over</h3>
+                    <div class="think-question">
+                        <div class="think-q-text">1. What does the duckling say?</div>
+                        <textarea class="think-answer-area"></textarea>
+                    </div>
+                    <div class="think-question">
+                        <div class="think-q-text">2. Why is the duckling so small?</div>
+                        <textarea class="think-answer-area"></textarea>
+                    </div>
+                    <div class="think-question">
+                        <div class="think-q-text">3. How do ducks swim?</div>
+                        <textarea class="think-answer-area"></textarea>
+                    </div>
+                    <div class="think-question">
+                        <div class="think-q-text">4. Compare a duck to a chicken.</div>
+                        <textarea class="think-answer-area"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- READING 2 -->
+            <div id="r2" class="sub-content">
+                <div class="strategy-box">
+                    <div class="strategy-title">💡 Strategy: Use Prior Knowledge</div>
+                    <div class="strategy-desc">Use what you already know.</div>
+                </div>
+
+                <!-- ADDED FULL SENTENCES (WORDS TO KNOW) -->
+                <div class="card">
+                    <h3 style="color:#be185d; margin-top:0;">📝 Words to Know</h3>
+                    <div class="words-to-know-item">
+                        <button class="speak-btn-sm" onclick="speak('Before a plant can grow, it needs sunlight.')">🔊</button>
+                        <div class="wtk-sentence">1. <span class="wtk-word">Before</span> a plant can <span class="wtk-word">grow</span>, it needs sunlight.</div>
+                    </div>
+                    <div class="words-to-know-item">
+                        <button class="speak-btn-sm" onclick="speak('After sunlight, a plant needs water, too.')">🔊</button>
+                        <div class="wtk-sentence">2. <span class="wtk-word">After</span> sunlight, a plant needs <span class="wtk-word">water</span>, too.</div>
+                    </div>
+                    <div class="words-to-know-item">
+                        <button class="speak-btn-sm" onclick="speak('The boy adds water to his plant. Then a blossom will bloom.')">🔊</button>
+                        <div class="wtk-sentence">3. The boy adds water to his plant. Then a <span class="wtk-word">blossom</span> will bloom.</div>
+                    </div>
+                    <div class="words-to-know-item">
+                        <button class="speak-btn-sm" onclick="speak('I like picking pumpkins in a pumpkin patch.')">🔊</button>
+                        <div class="wtk-sentence">4. I like picking <span class="wtk-word">pumpkins</span> in a pumpkin patch.</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 style="color:#0369a1; margin-top:0;">📖 Plants</h3>
+                    <div style="margin-bottom:10px;">
+                        <button class="speak-btn" onclick="speak('Seeds make plants. A seed needs a lot of rain and a lot of sun before it can grow big and strong.')">🔊</button>
+                        <p class="para-en">Seeds make plants. A seed needs a lot of rain and a lot of sun before it can grow big and strong.</p>
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <button class="speak-btn" onclick="speak('A watermelon is red and green. If you wait, it will get big and sweet. Yum! Yum! Yum!')">🔊</button>
+                        <p class="para-en">A watermelon is red and green. If you wait, it will get big and sweet. Yum! Yum! Yum!</p>
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <button class="speak-btn" onclick="speak('You may plant this black seed in wet dirt. After about six days, vines will pop out. Next, a blossom may bloom. Then watermelons may grow.')">🔊</button>
+                        <p class="para-en">You may plant this black seed in wet dirt. After about six days, vines will pop out. Next, a blossom may bloom. Then watermelons may grow.</p>
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <button class="speak-btn" onclick="speak('This seed is named a pit or a stone. It may grow to be a peach. It will need a lot of water and sun to help it grow.')">🔊</button>
+                        <p class="para-en">This seed is named a pit or a stone. It may grow to be a peach. It will need a lot of water and sun to help it grow.</p>
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <button class="speak-btn" onclick="speak('A peach grows on a tree. Can you see big, green leaves on this peach tree? Pick a peach off a tree. A peach is a sweet treat that tastes fine. Yum! Yum! Yum! Yum!')">🔊</button>
+                        <p class="para-en">A peach grows on a tree. Can you see big, green leaves on this peach tree? Pick a peach off a tree. A peach is a sweet treat that tastes fine. Yum! Yum! Yum! Yum!</p>
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <button class="speak-btn" onclick="speak('Do you see the thin seeds? First you add water and sun to these seeds. Then a big orange pumpkin will grow. It will lay on the soft ground. Pumpkins have thin lines and thick stems. Pumpkins have seeds inside. You may make pumpkins into pie. Mmmmm. Yum! Yum! Yum! Yum!')">🔊</button>
+                        <p class="para-en">Do you see the thin seeds? First you add water and sun to these seeds. Then a big orange pumpkin will grow. It will lay on the soft ground. Pumpkins have thin lines and thick stems. Pumpkins have seeds inside. You may make pumpkins into pie. Mmmmm. Yum! Yum! Yum! Yum!</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 style="color:#15803d; margin-top:0;">🤔 Think It Over</h3>
+                    <div class="think-question">
+                        <div class="think-q-text">1. What does a seed need to grow?</div>
+                        <textarea class="think-answer-area"></textarea>
+                    </div>
+                    <div class="think-question">
+                        <div class="think-q-text">2. What happens to the watermelon seed after six days?</div>
+                        <textarea class="think-answer-area"></textarea>
+                    </div>
+                    <div class="think-question">
+                        <div class="think-q-text">3. What do we call the seed of a peach?</div>
+                        <textarea class="think-answer-area"></textarea>
+                    </div>
+                    <div class="think-question">
+                        <div class="think-q-text">4. Why are plants important?</div>
+                        <textarea class="think-answer-area"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- READING 3 -->
+            <div id="r3" class="sub-content">
+                <div class="strategy-box">
+                    <div class="strategy-title">💡 Strategy: Cause & Effect</div>
+                    <div class="strategy-desc">Why something happens (Cause) -> What happens (Effect).</div>
+                </div>
+
+                <!-- ADDED FULL SENTENCES (WORDS TO KNOW) -->
+                <div class="card">
+                    <h3 style="color:#be185d; margin-top:0;">📝 Words to Know</h3>
+                    <div class="words-to-know-item">
+                        <button class="speak-btn-sm" onclick="speak('Many animals live on our planet.')">🔊</button>
+                        <div class="wtk-sentence">1. <span class="wtk-word">Many</span> <span class="wtk-word">animals</span> live on our planet.</div>
+                    </div>
+                    <div class="words-to-know-item">
+                        <button class="speak-btn-sm" onclick="speak('They all live together.')">🔊</button>
+                        <div class="wtk-sentence">2. <span class="wtk-word">They all</span> live together.</div>
+                    </div>
+                    <div class="words-to-know-item">
+                        <button class="speak-btn-sm" onclick="speak('Birds eat seeds to grow.')">🔊</button>
+                        <div class="wtk-sentence">3. <span class="wtk-word">Birds</span> <span class="wtk-word">eat</span> seeds to grow.</div>
+                    </div>
+                    <div class="words-to-know-item">
+                        <button class="speak-btn-sm" onclick="speak('Animals and plants are part of the food chain.')">🔊</button>
+                        <div class="wtk-sentence">4. Animals and plants are part of the <span class="wtk-word">food chain</span>.</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 style="color:#0369a1; margin-top:0;">📖 Animals</h3>
+                    <div style="margin-bottom:10px;">
+                        <button class="speak-btn" onclick="speak('Many kinds of animals live on Earth. They all need food and water. This lake is where some fish live. Most fish eat plants in the water.')">🔊</button>
+                        <p class="para-en">Many kinds of animals live on Earth. They all need food and water. This lake is where some fish live. Most fish eat plants in the water.</p>
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <button class="speak-btn" onclick="speak('Many bats live in caves. At night, the bats fly out of the cave to look for food. Most bats eat bugs.')">🔊</button>
+                        <p class="para-en">Many bats live in caves. At night, the bats fly out of the cave to look for food. Most bats eat bugs.</p>
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <button class="speak-btn" onclick="speak('All birds must eat. They may eat bugs and seeds. This blue jay eats seeds from a plant. The seeds will help the blue jay grow.')">🔊</button>
+                        <p class="para-en">All birds must eat. They may eat bugs and seeds. This blue jay eats seeds from a plant. The seeds will help the blue jay grow.</p>
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <button class="speak-btn" onclick="speak('When birds grow, they can fly! They look for food, like bugs. Most birds live in trees.')">🔊</button>
+                        <p class="para-en">When birds grow, they can fly! They look for food, like bugs. Most birds live in trees.</p>
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <button class="speak-btn" onclick="speak('A gray fox can live in the woods. Foxes eat small animals, like birds. Foxes are part of the food chain.')">🔊</button>
+                        <p class="para-en">A gray fox can live in the woods. Foxes eat small animals, like birds. Foxes are part of the food chain.</p>
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <button class="speak-btn" onclick="speak('Gray foxes can climb trees. Then they can look for food. The birds fly away because the fox climbs the tree.')">🔊</button>
+                        <p class="para-en">Gray foxes can climb trees. Then they can look for food. The birds fly away because the fox climbs the tree.</p>
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <button class="speak-btn" onclick="speak('All animals need food and water. Fish live in the water. Fish can swim. Most birds live in trees. A gray fox climbs trees to find food. There are many kinds of animals on planet Earth.')">🔊</button>
+                        <p class="para-en">All animals need food and water. Fish live in the water. Fish can swim. Most birds live in trees. A gray fox climbs trees to find food. There are many kinds of animals on planet Earth.</p>
+                    </div>
+                </div>
+
+                <!-- ADDED 4 QUESTIONS -->
+                <div class="card">
+                    <h3 style="color:#15803d; margin-top:0;">🤔 Think It Over</h3>
+                    <div class="think-question">
+                        <div class="think-q-text">1. What animals did you meet in the story?</div>
+                        <textarea class="think-answer-area"></textarea>
+                    </div>
+                    <div class="think-question">
+                        <div class="think-q-text">2. How do gray foxes find food?</div>
+                        <textarea class="think-answer-area"></textarea>
+                    </div>
+                    <div class="think-question">
+                        <div class="think-q-text">3. What might cause a bird to fly away from the trees?</div>
+                        <textarea class="think-answer-area"></textarea>
+                    </div>
+                    <div class="think-question">
+                        <div class="think-q-text">4. What do you need to live?</div>
+                        <textarea class="think-answer-area"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: VOCABULARY -->
+        <div id="tab-vocab" class="section">
+            <div style="text-align: center; margin-bottom: 15px; background: white; padding: 10px; border-radius: 15px; border: 2px dashed #bbf7d0;">
+                <span style="font-size: 1.5rem;">👆</span> Chạm thẻ để lật - Bấm loa để nghe
+            </div>
+            <div class="vocab-grid" id="vocab-container"></div>
+        </div>
+
+        <!-- TAB 4: GRAMMAR & WRITING -->
+        <div id="tab-grammar" class="section">
+            <div class="sub-tabs">
+                <button class="sub-tab-btn active" onclick="showSubTab('gram', 'g1', this)">1. Questions</button>
+                <button class="sub-tab-btn" onclick="showSubTab('gram', 'g2', this)">2. Time Order</button>
+                <button class="sub-tab-btn" onclick="showSubTab('gram', 'g3', this)">3. Nouns</button>
+                <button class="sub-tab-btn" onclick="showSubTab('gram', 'gw', this)">4. Write</button>
+            </div>
+
+            <!-- G1: Questions -->
+            <div id="g1" class="sub-content active">
+                <div class="grammar-box">
+                    <div class="grammar-rule">Simple Present Questions</div>
+                    <div style="font-style: italic; color: #0c4a6e; margin-bottom: 15px;">Use <b>do</b> or <b>does</b> to ask about habits/facts.</div>
+                    
+                    <h4>Rule:</h4>
+                    <p class="mb-2">Wh-word + do/does + Subject + Verb?</p>
+                    <ul style="list-style-type: disc; padding-left: 20px;">
+                        <li><strong>does:</strong> he, she, it, singular.</li>
+                        <li><strong>do:</strong> I, you, we, they, plural.</li>
+                    </ul>
+                    
+                    <h4>Examples:</h4>
+                    <div class="practice-item">What <strong>does</strong> she do at home?</div>
+                    <div class="practice-item">When <strong>do</strong> they eat lunch?</div>
+                </div>
+            </div>
+
+            <!-- G2: Time Order -->
+            <div id="g2" class="sub-content">
+                <div class="grammar-box">
+                    <div class="grammar-rule">Time Order Words</div>
+                    <div style="font-style: italic; color: #0c4a6e; margin-bottom: 15px;">First, Next, Then, After that, Finally</div>
+                    <p>Use these words to tell the steps to do something.</p>
+                    
+                    <h4>Example:</h4>
+                    <div class="practice-item">1. <strong>First</strong>, plant a seed.</div>
+                    <div class="practice-item">2. <strong>Next</strong>, water it.</div>
+                    <div class="practice-item">3. <strong>Finally</strong>, it grows.</div>
+                </div>
+            </div>
+
+            <!-- G3: Nouns -->
+            <div id="g3" class="sub-content">
+                <div class="grammar-box">
+                    <div class="grammar-rule">Singular & Plural Nouns</div>
+                    
+                    <h4>Rules:</h4>
+                    <ul style="list-style-type: disc; padding-left: 20px;">
+                        <li><strong>Singular (1):</strong> Use 'a' or 'an'. (e.g., a cat, an apple)</li>
+                        <li><strong>Plural (More than 1):</strong> Add '-s' or '-es'. (e.g., cats, foxes)</li>
+                    </ul>
+                    
+                    <h4>Examples:</h4>
+                    <div class="practice-item">One frog -> Two frog<strong>s</strong></div>
+                    <div class="practice-item">One fox -> Two fox<strong>es</strong></div>
+                    <div class="practice-item">One peach -> Two peach<strong>es</strong></div>
+                </div>
+            </div>
+
+            <!-- Writing (Placeholder for consistent tab logic, actual content in "Total") -->
+            <div id="gw" class="sub-content">
+                <div class="card">
+                    <h3 style="color:#d946ef; margin-top:0;">✍️ Writing Practice</h3>
+                    <p>Go to the "Total" tab to see the full Writing Workshop!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 5: PUT IT TOGETHER (Total) -->
+        <div id="tab-together" class="section">
+            <div class="sub-tabs">
+                <button class="sub-tab-btn active" onclick="showSubTab('tog', 't1', this)">1. Speak</button>
+                <button class="sub-tab-btn" onclick="showSubTab('tog', 't2', this)">2. Write</button>
+                <button class="sub-tab-btn" onclick="showSubTab('tog', 't3', this)">3. Projects</button>
+                <button class="sub-tab-btn" onclick="showSubTab('tog', 't4', this)">4. Fluency</button>
+            </div>
+
+            <!-- T1: SPEAKING - Explain How to Do Something -->
+            <div id="t1" class="sub-content active">
+                <div class="card" style="background:#ecfdf5; border-color:#6ee7b7;">
+                    <div class="card-title" style="color:#047857; font-weight:bold; font-size:1.1rem; margin-bottom:10px;">🗣️ Explain: How to Do Something</div>
+                    <p style="font-size:0.9rem; margin-bottom:10px;">Goal: Explain steps to do a chore or process.</p>
+                    
+                    <div style="background:white; padding:15px; border-radius:15px; margin-bottom:15px;">
+                        <h4 style="margin-top:0; color:#059669;">Useful Language (Mẫu câu):</h4>
+                        <ul style="font-size:0.95rem; color:#4b5563; line-height:1.6;">
+                            <li>"I'll explain how to..."</li>
+                            <li>"First, you..."</li>
+                            <li>"Then you..." / "After that, you..."</li>
+                            <li>"Finally, you..."</li>
+                        </ul>
+                    </div>
+
+                    <div class="card" style="border: 2px dashed #34d399;">
+                        <h4 style="margin-top:0; color:#059669;">Example: HOW TO PLANT A SEED 🌱</h4>
+                        
+                        <div class="step-box">
+                            <div class="step-num">1</div>
+                            <div><b>First</b>, fill a flowerpot with soil.</div>
+                        </div>
+                        <div class="step-box">
+                            <div class="step-num">2</div>
+                            <div><b>Next</b>, make a small hole in the soil.</div>
+                        </div>
+                        <div class="step-box">
+                            <div class="step-num">3</div>
+                            <div><b>Then</b>, put one seed in the hole and cover it.</div>
+                        </div>
+                        <div class="step-box">
+                            <div class="step-num">4</div>
+                            <div><b>Finally</b>, water the soil and put the pot in a sunny place.</div>
+                        </div>
+                        <button class="speak-btn" style="width:100%; border-radius:10px; margin-top:10px;" onclick="speak('First, fill a flowerpot with soil. Next, make a small hole in the soil. Then, put one seed in the hole and cover it. Finally, water the soil and put the pot in a sunny place.')">🔊 Listen to Steps</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- T2: WRITING - Expository Paragraph -->
+            <div id="t2" class="sub-content">
+                <div class="card" style="background:#fff7ed; border-color:#fdba74;">
+                    <div class="card-title" style="color:#c2410c; font-weight:bold; font-size:1.1rem; margin-bottom:10px;">✍️ Writing Workshop</div>
+                    <p style="font-weight:bold; color:#ea580c;">Expository Paragraph</p>
+                    <p style="font-size:0.9rem;">(Giải thích điều gì đó bằng sự thật và chi tiết)</p>
+
+                    <div style="background:white; padding:10px; border-radius:10px; margin-bottom:15px; border:1px solid #fed7aa;">
+                        <h4 style="margin:0 0 5px 0; color:#c2410c;">5 Steps (Các bước):</h4>
+                        <ol style="font-size:0.9rem; padding-left:20px; margin:0; line-height:1.6;">
+                            <li><b>Prewrite:</b> Choose an animal. Make a web of ideas.</li>
+                            <li><b>Draft:</b> Write sentences using your words.</li>
+                            <li><b>Revise:</b> Check for facts.</li>
+                            <li><b>Edit:</b> Check spelling and grammar.</li>
+                            <li><b>Publish:</b> Share with class.</li>
+                        </ol>
+                    </div>
+
+                    <div class="card" style="border: 2px dashed #f97316;">
+                        <h4 style="margin-top:0; color:#c2410c;">📄 Example: Saba's Paragraph</h4>
+                        <div style="font-style:italic; font-size:0.95rem; line-height:1.6; color:#4b5563;">
+                            "My favorite animal is the horse. They are beautiful and very strong. Some horses work on farms. There are also horses that run in races. My aunt has horses. It's a work horse. So it doesn't race. It's friendly, so I can pet it."
+                        </div>
+                        <button class="speak-btn" style="width:100%; border-radius:10px; margin-top:10px;" onclick="speak('My favorite animal is the horse. They are beautiful and very strong. Some horses work on farms. There are also horses that run in races. My aunt has horses. It is a work horse. So it does not race. It is friendly, so I can pet it.')">🔊 Listen</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- T3: PROJECTS -->
+            <div id="t3" class="sub-content">
+                <div class="card" style="background:#eff6ff; border-color:#bfdbfe;">
+                    <div class="card-title" style="color:#1d4ed8; font-weight:bold; font-size:1.1rem; margin-bottom:10px;">🎨 Projects (Dự án)</div>
+                    
+                    <div style="margin-bottom:15px; background:white; padding:10px; border-radius:10px;">
+                        <div style="font-weight:bold; color:#1e40af;">Written (Viết)</div>
+                        <div style="font-size:0.9rem;">Write about a plant or an animal.</div>
+                    </div>
+
+                    <div style="margin-bottom:15px; background:white; padding:10px; border-radius:10px;">
+                        <div style="font-weight:bold; color:#1e40af;">Visual/Active (Hoạt động)</div>
+                        <div style="font-size:0.9rem;">Be your favorite plant or animal (move and make sounds).</div>
+                    </div>
+
+                    <div style="background:white; padding:10px; border-radius:10px;">
+                        <div style="font-weight:bold; color:#1e40af;">Oral (Nói)</div>
+                        <div style="font-size:0.9rem;">Introduce your favorite plant or animal to the class.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- T4: FLUENCY -->
+            <div id="t4" class="sub-content">
+                <div class="card" style="border-color:#e5e7eb;">
+                    <div class="card-title" style="color:#374151; font-weight:bold; font-size:1.1rem; margin-bottom:10px;">📖 Fluency (Lưu loát)</div>
+                    <p style="margin-bottom:15px; font-size:0.9rem;">Practice reading these sentences aloud:</p>
+
+                    <div style="margin-bottom:15px; padding-bottom:10px; border-bottom:1px solid #f3f4f6;">
+                        <button class="speak-btn-sm" onclick="speak('Ducks can swim. Ducks kick their big, flat feet to swim.')">🔊</button>
+                        <span style="font-size:1rem;">1. Ducks can swim. Ducks kick their big, flat feet to swim.</span>
+                    </div>
+
+                    <div style="margin-bottom:15px; padding-bottom:10px; border-bottom:1px solid #f3f4f6;">
+                        <button class="speak-btn-sm" onclick="speak('Fish, bats, birds, and foxes live on our planet. All animals need food and water.')">🔊</button>
+                        <span style="font-size:1rem;">2. Fish, bats, birds, and foxes live on our planet. All animals need food and water.</span>
+                    </div>
+
+                    <div>
+                        <button class="speak-btn-sm" onclick="speak('Seeds make plants. A seed needs a lot of rain and a lot of sun.')">🔊</button>
+                        <span style="font-size:1rem;">3. Seeds make plants. A seed needs a lot of rain and a lot of sun.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <nav>
+        <div class="nav-item active" onclick="switchTab('overview', this)"><span class="nav-icon">🏠</span>Home</div>
+        <div class="nav-item" onclick="switchTab('readings', this)"><span class="nav-icon">📖</span>Read</div>
+        <div class="nav-item" onclick="switchTab('vocab', this)"><span class="nav-icon">🔤</span>Vocab</div>
+        <div class="nav-item" onclick="switchTab('grammar', this)"><span class="nav-icon">✍️</span>Grammar</div>
+        <div class="nav-item" onclick="switchTab('together', this)"><span class="nav-icon">🧩</span>Total</div>
+    </nav>
+
+    <script>
+        // --- SPEECH SYNTHESIS ---
+        let voices = [];
+        const loadVoices = () => { voices = window.speechSynthesis.getVoices(); };
+        if ('speechSynthesis' in window) {
+            speechSynthesis.onvoiceschanged = loadVoices;
+            loadVoices();
+        }
+
+        function speak(text) {
+            window.speechSynthesis.cancel();
+            if (voices.length === 0) loadVoices();
+            const msg = new SpeechSynthesisUtterance(text);
+            msg.lang = 'en-US';
+            msg.rate = 0.6; // Changed from 0.85 to 0.6 for slower speed
+            const usVoice = voices.find(v => v.lang === 'en-US' && v.name.includes('Samantha')) || voices.find(v => v.lang === 'en-US');
+            if (usVoice) msg.voice = usVoice;
+            window.speechSynthesis.speak(msg);
+        }
+
+        // --- NAVIGATION LOGIC ---
+        function switchTab(id, el) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById('tab-' + id).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            el.classList.add('active');
+            document.querySelector('main').scrollTop = 0;
+        }
+
+        function showSubTab(group, id, el) {
+            const parent = el.parentElement.parentElement;
+            parent.querySelectorAll('.sub-content').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            el.parentElement.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        // --- VOCAB FLASHCARDS DATA (Complete List from PDF) ---
+        const vocab = [
+            // Reading 1
+            { w: "why", m: "tại sao", ipa: "/waɪ/", icon: "❓" },
+            { w: "because", m: "bởi vì", ipa: "/bɪˈkɔːz/", icon: "👉" },
+            { w: "so", m: "vì vậy/rất", ipa: "/soʊ/", icon: "➡️" },
+            { w: "out", m: "ra ngoài", ipa: "/aʊt/", icon: "🚪" },
+            { w: "waddle", m: "đi lạch bạch", ipa: "/ˈwɑː.dəl/", icon: "🐧" },
+            { w: "duckling", m: "vịt con", ipa: "/ˈdʌk.lɪŋ/", icon: "🐥" },
+            { w: "feathers", m: "lông vũ", ipa: "/ˈfeð.ɚz/", icon: "🪶" },
+            { w: "binoculars", m: "ống nhòm", ipa: "/bəˈnɑː.kjə.lərz/", icon: "👀" },
+            
+            // Reading 2
+            { w: "before", m: "trước khi", ipa: "/bɪˈfɔːr/", icon: "⏪" },
+            { w: "grow", m: "lớn lên", ipa: "/ɡroʊ/", icon: "🌱" },
+            { w: "after", m: "sau khi", ipa: "/ˈæf.tɚ/", icon: "⏩" },
+            { w: "water", m: "nước/tưới", ipa: "/ˈwɑː.t̬ɚ/", icon: "💧" },
+            { w: "blossom", m: "hoa nở", ipa: "/ˈblɑː.səm/", icon: "🌸" },
+            { w: "pumpkin", m: "bí ngô", ipa: "/ˈpʌmp.kɪn/", icon: "🎃" },
+            { w: "sunlight", m: "ánh nắng", ipa: "/ˈsʌn.laɪt/", icon: "☀️" },
+            { w: "patch", m: "mảnh vườn", ipa: "/pætʃ/", icon: "🏡" },
+
+            // Reading 3
+            { w: "many", m: "nhiều", ipa: "/ˈmen.i/", icon: "🔢" },
+            { w: "they", m: "họ/chúng", ipa: "/ðeɪ/", icon: "👥" },
+            { w: "all", m: "tất cả", ipa: "/ɔːl/", icon: "💯" },
+            { w: "eat", m: "ăn", ipa: "/iːt/", icon: "🍽️" },
+            { w: "animals", m: "động vật", ipa: "/ˈæn.ɪ.məlz/", icon: "🦁" },
+            { w: "birds", m: "chim", ipa: "/bɜːrdz/", icon: "🐦" },
+            { w: "food chain", m: "chuỗi thức ăn", ipa: "/ˈfuːd tʃeɪn/", icon: "🔗" },
+            { w: "planet", m: "hành tinh", ipa: "/ˈplæn.ɪt/", icon: "🌍" },
+            { w: "together", m: "cùng nhau", ipa: "/təˈɡeð.ɚ/", icon: "🤝" }
+        ];
+
+        window.onload = () => {
+            document.getElementById('sound-check').style.display = 'block';
+            const vContainer = document.getElementById('vocab-container');
+            if (vContainer) {
+                vocab.forEach(v => {
+                    vContainer.innerHTML += `
+                    <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="flip-card-inner">
+                            <div class="flip-front">
+                                <span class="word-img">${v.icon}</span>
+                                <h3 class="word-text">${v.w}</h3>
+                                <div class="ipa-badge">${v.ipa}</div>
+                                <button class="card-speak-btn" onclick="event.stopPropagation(); speak('${v.w}')">🔊</button>
+                            </div>
+                            <div class="flip-back">
+                                <h3 style="font-size:1.4rem; color:#14532d;">${v.m}</h3>
+                                <button class="card-speak-btn" style="background:white;" onclick="event.stopPropagation(); speak('${v.w}')">🔊</button>
+                            </div>
+                        </div>
+                    </div>`;
+                });
+            }
+        };
+    </script>
+</body>
+</html>
